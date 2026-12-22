@@ -77,8 +77,7 @@ function openFan(k, row = 0, col = 0) {
   $("viewer").classList.add("neurons");
   $("fanTop").hidden = $("fanBottom").hidden = $("weightDock").hidden = false;
   hideTip();
-  if (innerWidth <= 1140)
-    document.querySelector("main").classList.remove("hideTree");
+  document.querySelector("main").classList.remove("hideTree");
   if (!$("fanLayer").options.length)
     $("fanLayer").replaceChildren(
       ...info.types.map((_, i) => new Option("L" + i, i)),
@@ -102,6 +101,7 @@ function closeFan(redraw = true) {
   hideTip();
   fit();
   if (redraw) {
+    if (isMLP(key)) pinWeight(key, selection[0], selection[2]);
     reading();
     overlay();
   }

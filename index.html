@@ -6,6 +6,7 @@
     <title>Lattice · Qwen3.5</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="design.css" />
+    <link rel="stylesheet" href="lab.css" />
   </head>
   <body>
     <header>
@@ -38,6 +39,22 @@
       </button>
     </header>
     <main>
+      <nav id="rail" aria-label="Workspace">
+        <button id="collapse" title="Toggle layers">
+          <i data-i="layers"></i>
+        </button>
+        <button id="inspect" title="Expand neurons" class="box">
+          <i data-i="nodes"></i>
+        </button>
+        <button id="railMatrix" title="Weight matrix">
+          <i data-i="matrix"></i>
+        </button>
+        <button id="railHistory" title="Run history">
+          <i data-i="history"></i></button
+        ><button id="settings" title="Generation settings">
+          <i data-i="sliders"></i>
+        </button>
+      </nav>
       <aside id="sidebar">
         <div class="row title">
           <i data-i="layers"></i>Layers
@@ -90,10 +107,10 @@
       <section>
         <div id="viewer">
           <div class="row heading">
-            <button id="collapse" title="Toggle layers">
-              <i data-i="layers"></i>
-            </button>
-            <div><h1>Model architecture</h1></div>
+            <div id="crumb">
+              <button id="home">Model</button> /
+              <button id="crumbLayer"></button> / <b id="crumbKind"></b>
+            </div>
             <div class="spacer"></div>
             <div class="seg">
               <button id="space" class="active"><i data-i="cube"></i>3D</button
@@ -108,7 +125,7 @@
               <i data-i="rotate"></i>
             </button>
             <button id="fit" class="box" title="Fit view">
-              <i data-i="fit"></i>Fit
+              <i data-i="fit"></i>
             </button>
             <button id="expand" title="Expand view">
               <i data-i="expand"></i>
@@ -134,23 +151,6 @@
               aria-label="3D decoder and interactive token, attention and neuron connections"
             ></canvas>
             <canvas id="pulse" aria-hidden="true"></canvas>
-            <div id="graphTitle">
-              <span id="stackTitle">24 layers</span
-              ><span class="flowKey"><i></i>Linear<i></i>Full<i></i>MLP</span
-              ><span id="tracedPiece"></span>
-            </div>
-            <div id="probeBar">
-              <button id="probeName" title="Inspect all connections"></button>
-              <div class="spacer"></div>
-              <select
-                id="headGroup"
-                aria-label="Visible attention heads"
-              ></select>
-              <select id="branch" aria-label="Visible MLP projection">
-                <option value="gate">Gate → Down</option>
-                <option value="up">Up → Down</option>
-              </select>
-            </div>
             <div id="fanTop" hidden>
               <button id="backLayers" title="Return to layers (Esc)">
                 ‹ Layers
@@ -202,39 +202,39 @@
               </button>
             </div>
             <div id="graphTip" hidden></div>
-            <div id="edgeLegend">
-              <span class="sign positive">Positive</span
-              ><span class="sign negative">Negative</span>
-              <span class="sign skip">Residual</span>
-              <span class="spacer"></span
-              ><button id="graphInfo" title="How to read the graph">
-                Edge strength ⓘ
-              </button>
-            </div>
-            <div class="toolbar">
-              <div class="seg">
-                <button title="Zoom out" id="minus">
-                  <i data-i="minus"></i></button
-                ><small id="zoom">100%</small
-                ><button title="Zoom in" id="plus">
-                  <i data-i="plus"></i>
+            <div id="quick" hidden>
+              <div class="row">
+                <button
+                  id="quickExpand"
+                  title="Expand all connections"
+                ></button>
+                <div class="spacer"></div>
+                <button id="quickUndo" title="Undo edit">
+                  <i data-i="undo"></i>
+                </button>
+                <button id="quickClose" title="Dismiss weight">
+                  <i data-i="x"></i>
                 </button>
               </div>
-              <span class="tip">Drag to orbit · Click a link for weights</span>
-              <div class="spacer"></div>
-              <button id="inspect" class="box">
-                <i data-i="nodes"></i>Expand neurons
-              </button>
+              <label
+                ><span>Weight <small id="referenceWeight" hidden></small></span>
+                <input
+                  id="quickValue"
+                  type="number"
+                  min="-1000"
+                  max="1000"
+                  step="any"
+              /></label>
+              <div class="row">
+                <input
+                  type="range"
+                  id="quickRange"
+                  aria-label="Adjust selected weight"
+                  step="any"
+                />
+                <button id="quickApply" class="primary">Apply</button>
+              </div>
             </div>
-          </div>
-          <div id="math">
-            <div class="row">
-              <b id="mathName"></b>
-              <div class="spacer"></div>
-              <small id="mathCount"></small>
-            </div>
-            <div id="equation"></div>
-            <div id="mathCaption"></div>
           </div>
           <div id="weightDock" hidden>
             <div class="row">
@@ -297,6 +297,7 @@
                 value="0"
                 aria-label="Trace position"
               />
+              <div id="timeline"></div>
               <small id="position"></small>
               <button id="follow" title="Follow incoming tokens">Live</button>
               <button id="connections" class="box">Connections ↗</button>
@@ -392,17 +393,65 @@
       </section>
       <div id="lab">
         <div class="row title">
-          <i data-i="chat"></i>Chat
+          <button data-panel="chat">Chat</button
+          ><button data-panel="inspect">Inspect</button
+          ><button data-panel="compare">Compare</button>
           <div class="spacer"></div>
           <button id="newChat" title="Start a new chat">
-            <i data-i="plus"></i>New</button
-          ><button id="settings" title="Generation settings">
-            <i data-i="sliders"></i></button
+            <i data-i="plus"></i></button
           ><button id="wideChat" title="Expand chat">
             <i data-i="expand"></i>
           </button>
         </div>
+        <div id="inspectPanel">
+          <div id="graphTitle">
+            <span id="stackTitle">24 layers</span
+            ><span class="flowKey"><i></i>Linear<i></i>Full<i></i>MLP</span
+            ><span id="tracedPiece"></span>
+          </div>
+          <div id="probeBar">
+            <button id="probeName" title="Inspect all connections"></button>
+            <div class="spacer"></div>
+            <select
+              id="headGroup"
+              aria-label="Visible attention heads"
+            ></select>
+            <select id="branch" aria-label="Visible MLP projection">
+              <option value="gate">Gate → Down</option>
+              <option value="up">Up → Down</option>
+            </select>
+          </div>
+          <div id="edgeLegend">
+            <span class="sign positive">Positive</span
+            ><span class="sign negative">Negative</span>
+            <span class="sign skip">Residual</span>
+            <span class="spacer"></span
+            ><button id="graphInfo" title="How to read the graph">
+              Edge strength ⓘ
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="seg">
+              <button title="Zoom out" id="minus">
+                <i data-i="minus"></i></button
+              ><small id="zoom">100%</small
+              ><button title="Zoom in" id="plus">
+                <i data-i="plus"></i>
+              </button>
+            </div>
+          </div>
+          <div id="math">
+            <div class="row">
+              <b id="mathName"></b>
+              <div class="spacer"></div>
+              <small id="mathCount"></small>
+            </div>
+            <div id="equation"></div>
+            <div id="mathCaption"></div>
+          </div>
+        </div>
         <div id="messages">
+          <div id="compareTitle"></div>
           <div id="earlier"></div>
           <div id="turn" hidden>
             <div class="question">
@@ -412,7 +461,7 @@
               <div id="question"></div>
             </div>
             <div class="row" id="diff" hidden>
-              <small id="changeAt"></small>
+              <button id="changeAt"></button>
               <div class="spacer"></div>
               <button id="compare">Compare ↗</button>
             </div>
@@ -424,12 +473,11 @@
                 <div id="answer" aria-live="polite"></div>
               </div>
               <div class="reply" id="baseSide" hidden>
-                <button id="original" class="badge">
-                  <em></em>Original AI
-                </button>
+                <button id="original" class="badge"><em></em>Original</button>
                 <div id="baseText"></div>
               </div>
             </div>
+            <button id="moreText">Show full replies</button>
             <div class="row" id="resultTools">
               <small id="metrics"></small>
               <div class="spacer"></div>
@@ -448,7 +496,12 @@
               <div id="predictions"></div>
             </div>
           </div>
+          <div id="measure"></div>
           <div id="empty">Send a message to trace its tokens through Qwen.</div>
+        </div>
+        <button id="tryEdit">Try a layer 14 edit ↗</button>
+        <div id="staleWarning">
+          Trace uses earlier edits. Regenerate in Chat to update.
         </div>
         <div id="compose">
           <div class="row">
@@ -491,6 +544,8 @@
     <script src="numbers.js"></script>
     <script src="chat.js"></script>
     <script src="fan.js"></script>
+    <script src="decoder.js"></script>
+    <script src="lab.js"></script>
     <script src="studio.js"></script>
   </body>
 </html>

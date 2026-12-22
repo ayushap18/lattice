@@ -123,8 +123,7 @@ function tree(reveal = false) {
         const item = btn(
           "",
           () => {
-            if (innerWidth <= 1140)
-              document.querySelector("main").classList.remove("hideTree");
+            document.querySelector("main").classList.remove("hideTree");
             if (!view && group(k) >= 0 && group(k) < 24) openFan(k);
             else {
               select(k);
@@ -179,6 +178,7 @@ function select(k, reveal = false) {
   overlay();
 }
 function status() {
+  updateLab();
   spec();
   const t = info.tensors[key];
   $("path").replaceChildren(
@@ -195,8 +195,7 @@ $("collapse").onclick = () =>
   document.querySelector("main").classList.toggle("hideTree");
 function mode(on) {
   if (on && fanView) closeFan(false);
-  if (on && innerWidth <= 1140)
-    document.querySelector("main").classList.remove("hideTree");
+  if (on) document.querySelector("main").classList.remove("hideTree");
   if (on && innerWidth <= 850) $("viewer").scrollIntoView({ block: "start" });
 
   if (view === on) return;
@@ -264,8 +263,7 @@ function renderEdits() {
             group(e.key) >= 0 &&
             group(e.key) < 24
           ) {
-            if (innerWidth <= 1140)
-              document.querySelector("main").classList.remove("hideTree");
+            document.querySelector("main").classList.remove("hideTree");
             return openFan(e.key, a, x);
           }
           select(e.key, true);
@@ -706,7 +704,7 @@ $("guide").onclick = () => {
     el("b", "Live trace and replay"),
     el(
       "p",
-      "Live follows completed token calculations at display speed. Replay slows them down in sequence. Prompt positions are processed in batches. The glowing marker illustrates execution order. The marker shows order rather than timing. The arch height shows branch RMS relative to input RMS. Connections resolves every causal position for a chosen head.",
+      "Live follows completed token calculations at display speed. Replay slows them down in sequence. Prompt positions are processed in batches. The glowing marker illustrates execution order. The marker shows order rather than timing. The layer strip shows the flow of residual states. Connections resolves every causal position for a chosen head.",
     ),
     el("b", "Editing weights"),
     el(
@@ -742,6 +740,7 @@ async function start() {
   busy(false);
   renderTokens();
   initialized = true;
+  pinWeight(key, 12, 24);
   if (location.hash === "#neurons" && !view && !fanView)
     openFan("layers.14.mlp.down_proj.weight", 12, 24);
 }
