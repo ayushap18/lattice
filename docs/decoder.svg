@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="398" viewBox="0 0 1200 398" font-family="Helvetica Neue,Arial,sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Inside one of Qwen3.5's 24 decoder layers</title>
+  <desc id="desc">The input first passes through RMS normalization and attention, then adds the input back. A second normalization feeds gate and up projections. SiLU applied to the gate multiplies the up projection elementwise. The down projection is added to the first residual.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" orient="auto" refX="5" refY="3"><path fill="#9cdcfe" d="M0 0 6 3 0 6Z"/></marker>
+    <marker id="skip" markerWidth="6" markerHeight="6" orient="auto" refX="5" refY="3"><path fill="#f3c77b" d="M0 0 6 3 0 6Z"/></marker>
+  </defs>
+  <rect width="1200" height="398" rx="14" fill="#1e1e20"/>
+  <g fill="#f3f4f5" font-weight="600" font-size="23">
+    <text x="36" y="47">Decoder block</text>
+    <text x="1164" y="47" text-anchor="end" font-size="18" fill="#9cdcfe" font-family="Menlo,monospace">× 24</text>
+  </g>
+  <path d="M36 70H1164M36 320H1164" stroke="#44444a"/>
+  <g fill="none" stroke="#f3c77b" stroke-width="2" marker-end="url(#skip)">
+    <path d="M58 215V122Q58 108 72 108H408Q422 108 422 122V193"/>
+    <path d="M459 215V122Q459 108 473 108H1082Q1096 108 1096 122V193"/>
+  </g>
+  <g stroke="#9cdcfe" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M34 215H90"/><path d="M202 215H238"/><path d="M369 215H401"/>
+    <path d="M442 215H488"/><path d="M600 215H626V171H654"/>
+    <path d="M626 215V259H654"/><path d="M804 171H831Q848 171 858 182L875 200"/>
+    <path d="M804 259H831Q848 259 858 248L875 230"/>
+    <path d="M909 215H940"/><path d="M1040 215H1074"/><path d="M1116 215H1163"/>
+  </g>
+  <g fill="#f3c77b"><circle cx="58" cy="215" r="4"/><circle cx="459" cy="215" r="4"/></g>
+  <circle cx="626" cy="215" r="4" fill="#9cdcfe"/>
+  <g fill="#2c323a" stroke="#63778f">
+    <rect x="91" y="186" width="111" height="58" rx="7"/><rect x="489" y="186" width="111" height="58" rx="7"/>
+  </g>
+  <rect x="239" y="186" width="130" height="58" rx="7" fill="#163c5a" stroke="#65b5ff"/>
+  <g stroke="#c1a0f7" fill="#342943">
+    <rect x="655" y="144" width="149" height="54" rx="7"/><rect x="655" y="232" width="149" height="54" rx="7"/>
+    <rect x="941" y="186" width="99" height="58" rx="7"/>
+    <circle cx="889" cy="215" r="19"/>
+  </g>
+  <g stroke="#f3c77b" fill="#3c3120"><circle cx="422" cy="215" r="19"/><circle cx="1096" cy="215" r="19"/></g>
+  <g fill="#f1f1f1" text-anchor="middle" font-size="19" font-weight="500">
+    <text x="146" y="222">RMSNorm</text><text x="304" y="222" fill="#9cdcfe">Attention</text>
+    <text x="544" y="222">RMSNorm</text>
+    <g fill="#dbc2ff"><text x="730" y="178">Gate → SiLU</text><text x="730" y="266">Up</text><text x="990" y="222">Down</text></g>
+    <g font-size="28" fill="#f3c77b"><text x="422" y="224">+</text><text x="1096" y="224">+</text><text x="889" y="224" fill="#dbc2ff">×</text></g>
+  </g>
+  <g font-size="16" fill="#b8c3cf" font-family="Menlo,monospace">
+    <text x="36" y="277">1,024 in</text>
+    <text x="1164" y="277" text-anchor="end">1,024 out</text>
+    <text x="304" y="277" text-anchor="middle" fill="#9cdcfe">linear or full</text>
+    <text x="889" y="277" text-anchor="middle" fill="#d1aff8">3,584</text>
+    <text x="36" y="365" fill="#65b5ff">18 linear attention</text>
+    <text x="354" y="365" fill="#56d4c4">6 full attention</text>
+    <text x="676" y="365" fill="#c1a0f7">SwiGLU MLP</text>
+    <text x="1164" y="365" text-anchor="end" fill="#f3c77b">Residual paths</text>
+  </g>
+</svg>

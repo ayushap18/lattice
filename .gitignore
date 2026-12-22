@@ -1,0 +1,22 @@
+# Local checkpoints, caches and experiments
+/model
+*.safetensors
+*.bin
+*.gguf
+*.npz
+*.npy
+*.json
+!examples/L14-demo.json
+.env*
+*.log
+.DS_Store
+*.pem
+*.key
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+node_modules/
+test-results/

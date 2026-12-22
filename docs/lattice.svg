@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+  <title id="title">Lattice</title>
+  <desc id="desc">A local Qwen workbench for tracing tokens and editing weights. A golden trace crosses a stack of blue and violet decoder plates.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".2">
+      <stop stop-color="#1b1b1e"/><stop offset=".6" stop-color="#1e2530"/><stop offset="1" stop-color="#151a23"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="white" stop-opacity=".55"/><stop offset=".5" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white" stop-opacity=".25"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".95" fill="#9cdcfe" opacity=".18"/>
+    </pattern>
+    <pattern id="cells" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 7V0H7" stroke="#eef7ff" stroke-opacity=".33" fill="none"/>
+    </pattern>
+    <g id="plane" stroke="currentColor" stroke-linejoin="round">
+      <path d="M-6-4 32-26 38-22 0 0Z" fill="currentColor"/>
+      <path d="M-6-4 0 0V156l-6-4Z" fill="currentColor" fill-opacity=".26"/>
+      <g transform="skewY(-30)">
+        <rect width="38" height="156" fill="currentColor" fill-opacity=".23"/>
+        <rect width="38" height="156" fill="url(#glass)" opacity=".67"/>
+        <rect width="38" height="156" fill="url(#cells)"/>
+      </g>
+    </g>
+    <g id="pair">
+      <use xlink:href="#plane" color="#65b5ff"/>
+      <use xlink:href="#plane" x="39" y="25" color="#c1a0f7"/>
+    </g>
+    <circle id="port" r="4.5" fill="#fff0c4" stroke="#c78a33" stroke-width="2"/>
+  </defs>
+  <rect width="1200" height="340" rx="18" fill="url(#bg)"/>
+  <rect x="486" y="10" width="704" height="320" rx="16" fill="url(#grid)"/>
+  <g transform="translate(55 56) scale(1.45)">
+    <path fill="#3794ff" d="M2 9 18 1l16 8-16 8z"/>
+    <path fill="#9cdcfe" d="M2 9v6l16 8v-6zM2 20v6l16 8v-6z"/>
+    <path fill="#1679ca" d="M18 17v6l16-8V9zM18 28v6l16-8v-6z"/>
+    <path fill="#65b5ff" d="m2 20 5-2.5L18 23l11-5.5 5 2.5-16 8z"/>
+  </g>
+  <g font-family="Helvetica Neue,Arial,sans-serif" fill="#f5f8fc">
+    <text x="53" y="188" font-size="86" font-weight="700" letter-spacing="-3">Lattice</text>
+    <text x="59" y="236" font-size="26" fill="#c3cfdd">Trace tokens. Edit weights.</text>
+    <text x="59" y="281" font-size="17" font-family="Menlo,monospace" letter-spacing="1.1" fill="#9cdcfe">QWEN3.5-0.8B  /  MLX  /  BF16</text>
+  </g>
+  <g transform="translate(570 67) skewY(5)">
+    <use xlink:href="#pair"/>
+    <use xlink:href="#pair" x="94"/>
+    <use xlink:href="#pair" x="188"/>
+    <use xlink:href="#plane" x="299" color="#f3c77b"/>
+    <use xlink:href="#plane" x="363" y="25" color="#f3c77b"/>
+    <use xlink:href="#plane" x="430" color="#56d4c4"/>
+    <use xlink:href="#plane" x="475" y="25" color="#c1a0f7"/>
+    <g fill="none" stroke="#9cdcfe" stroke-width="1.25" opacity=".83">
+      <path d="M-85 85C-23 85-40 36 0 36H557"/>
+      <path d="M-85 85C-23 85-40 60 0 60H557"/>
+      <path d="M-85 85C-23 85-40 110 0 110H557"/>
+      <path d="M-85 85C-23 85-40 134 0 134H557"/>
+    </g>
+    <path d="M-85 85H557" fill="none" stroke="#ffdb98" stroke-width="2.7"/>
+    <path d="M299 36C351 36 339 85 405 85M299 60C339 60 355 85 405 85M299 110C351 110 350 85 405 85M299 134C354 134 349 85 405 85" fill="none" stroke="#60edd4" stroke-width="2.5"/>
+    <use xlink:href="#port" x="-85" y="85"/><use xlink:href="#port" x="0" y="85"/><use xlink:href="#port" x="94" y="85"/><use xlink:href="#port" x="188" y="85"/><use xlink:href="#port" x="299" y="85"/><use xlink:href="#port" x="405" y="85"/><use xlink:href="#port" x="557" y="85"/>
+    <circle cx="405" cy="85" r="12" stroke="#ffdb98" fill="none"/>
+  </g>
+</svg>

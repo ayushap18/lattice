@@ -1,0 +1,17 @@
+{
+  "model": "mlx-community/Qwen3.5-0.8B-bf16",
+  "edits": [
+    {
+      "key": "layers.14.mlp.down_proj.weight",
+      "bounds": [
+        0,
+        1023,
+        0,
+        3583
+      ],
+      "op": "zero",
+      "value": 0,
+      "on": true
+    }
+  ]
+}

@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lattice · Qwen3.5</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="design.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+          <path fill="#3794ff" d="M2 9 18 1l16 8-16 8z" />
+          <path fill="#9cdcfe" d="M2 9v6l16 8v-6zM2 20v6l16 8v-6z" />
+          <path fill="#1679ca" d="M18 17v6l16-8V9zM18 28v6l16-8v-6z" />
+          <path fill="#65b5ff" d="m2 20 5-2.5L18 23l11-5.5 5 2.5-16 8z" /></svg
+        >Lattice
+      </div>
+      <div class="divider"></div>
+      <button id="model">
+        <i data-i="cube"></i> Qwen3.5-0.8B <span class="pill">BF16</span>
+      </button>
+      <div class="spacer"></div>
+      <label
+        class="autolabel"
+        title="Regenerate the last answer when weights change"
+        ><input id="auto" type="checkbox" checked />Live edits</label
+      >
+      <div class="divider"></div>
+      <span class="gpu"><em></em>Local GPU</span>
+      <div class="divider"></div>
+      <button id="history" title="Run history">
+        <i data-i="history"></i><span>History</span>
+      </button>
+      <button class="box" id="export" title="Export">
+        <i data-i="download"></i><span>Export</span><i data-i="down"></i>
+      </button>
+    </header>
+    <main>
+      <aside id="sidebar">
+        <div class="row title">
+          <i data-i="layers"></i>Layers
+          <div class="spacer"></div>
+          <small id="count">24 layers</small>
+        </div>
+        <div class="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="M15 15l6 6" /></svg
+          ><input
+            id="filter"
+            type="search"
+            placeholder="Filter layers or tensors…"
+            aria-label="Filter layers or tensors"
+          />
+        </div>
+        <div id="tree"></div>
+        <div class="dock">
+          <div class="row">
+            <b>Edits</b><small id="editCount">0</small>
+            <div class="spacer"></div>
+            <button id="undo" title="Undo"><i data-i="undo"></i></button
+            ><button id="redo" title="Redo"><i data-i="redo"></i></button>
+            <button id="revert" title="Revert all">
+              <i data-i="reset"></i>
+            </button>
+          </div>
+          <div id="edits"></div>
+          <button
+            id="demo"
+            title="Zero L14 mlp.down_proj, then compare the same prompt"
+          >
+            Try a layer 14 edit <span>↗</span>
+          </button>
+          <div class="row actions">
+            <button id="save">Save edits</button
+            ><button id="load">Load edits</button
+            ><input id="file" type="file" accept=".json" hidden />
+          </div>
+        </div>
+      </aside>
+      <section>
+        <div id="viewer">
+          <div class="row heading">
+            <button id="collapse" title="Toggle layers">
+              <i data-i="layers"></i>
+            </button>
+            <div><h1>Model architecture</h1></div>
+            <div class="spacer"></div>
+            <div class="seg">
+              <button id="space" class="active"><i data-i="cube"></i>3D</button
+              ><button id="mx"><i data-i="matrix"></i>Matrix</button>
+            </div>
+            <button
+              id="camera"
+              title="Toggle front and perspective views"
+              aria-label="Front view"
+              aria-pressed="false"
+            >
+              <i data-i="rotate"></i>
+            </button>
+            <button id="fit" class="box" title="Fit view">
+              <i data-i="fit"></i>Fit
+            </button>
+            <button id="expand" title="Expand view">
+              <i data-i="expand"></i>
+            </button>
+          </div>
+          <div id="navigation">
+            <div id="path"></div>
+            <div class="spacer"></div>
+            <input
+              id="goto"
+              type="search"
+              aria-label="Go to layer and coordinates"
+              placeholder="Go to L14 R12 C24"
+              title="Enter L14 N2000-3000 for neuron columns or L14 R12 C24 for a weight"
+            />
+            <button id="guide" title="Guide to this tensor">
+              <i data-i="help"></i>
+            </button>
+          </div>
+          <div id="world">
+            <canvas
+              id="canvas"
+              aria-label="3D decoder and interactive token, attention and neuron connections"
+            ></canvas>
+            <canvas id="pulse" aria-hidden="true"></canvas>
+            <div id="graphTitle">
+              <span id="stackTitle">24 layers</span
+              ><span class="flowKey"><i></i>Linear<i></i>Full<i></i>MLP</span
+              ><span id="tracedPiece"></span>
+            </div>
+            <div id="probeBar">
+              <button id="probeName" title="Inspect all connections"></button>
+              <div class="spacer"></div>
+              <select
+                id="headGroup"
+                aria-label="Visible attention heads"
+              ></select>
+              <select id="branch" aria-label="Visible MLP projection">
+                <option value="gate">Gate → Down</option>
+                <option value="up">Up → Down</option>
+              </select>
+            </div>
+            <div id="fanTop" hidden>
+              <button id="backLayers" title="Return to layers (Esc)">
+                ‹ Layers
+              </button>
+              <select id="fanLayer" aria-label="Decoder layer"></select>
+              <select id="fanTensor" aria-label="Weight projection"></select>
+              <span class="spacer"></span>
+              <div class="fanStep">
+                <button id="prevNeuron" aria-label="Previous neuron">‹</button>
+                <label for="neuronID">N</label
+                ><input
+                  id="neuronID"
+                  aria-label="Neuron index"
+                  type="number"
+                  step="1"
+                  min="0"
+                />
+                <button id="nextNeuron" aria-label="Next neuron">›</button>
+              </div>
+            </div>
+            <div id="fanBottom" hidden>
+              <div class="seg">
+                <button id="fanOut" title="Zoom out">
+                  <i data-i="minus"></i></button
+                ><button id="fanAll">All links</button
+                ><button id="fanValues">Values</button
+                ><button id="fanIn" title="Zoom in">
+                  <i data-i="plus"></i>
+                </button>
+              </div>
+              <span id="fanHint"></span>
+              <span class="spacer"></span>
+              <div class="fanStep">
+                <button id="prevChannel" aria-label="Previous channel">
+                  ‹
+                </button>
+                <label for="channelID">C</label
+                ><input
+                  id="channelID"
+                  aria-label="Channel index"
+                  type="number"
+                  step="1"
+                  min="0"
+                />
+                <button id="nextChannel" aria-label="Next channel">›</button>
+              </div>
+              <button id="fanHelp" title="How to edit 3D weights">
+                <i data-i="help"></i>
+              </button>
+            </div>
+            <div id="graphTip" hidden></div>
+            <div id="edgeLegend">
+              <span class="sign positive">Positive</span
+              ><span class="sign negative">Negative</span>
+              <span class="sign skip">Residual</span>
+              <span class="spacer"></span
+              ><button id="graphInfo" title="How to read the graph">
+                Edge strength ⓘ
+              </button>
+            </div>
+            <div class="toolbar">
+              <div class="seg">
+                <button title="Zoom out" id="minus">
+                  <i data-i="minus"></i></button
+                ><small id="zoom">100%</small
+                ><button title="Zoom in" id="plus">
+                  <i data-i="plus"></i>
+                </button>
+              </div>
+              <span class="tip">Drag to orbit · Click a link for weights</span>
+              <div class="spacer"></div>
+              <button id="inspect" class="box">
+                <i data-i="nodes"></i>Expand neurons
+              </button>
+            </div>
+          </div>
+          <div id="math">
+            <div class="row">
+              <b id="mathName"></b>
+              <div class="spacer"></div>
+              <small id="mathCount"></small>
+            </div>
+            <div id="equation"></div>
+            <div id="mathCaption"></div>
+          </div>
+          <div id="weightDock" hidden>
+            <div class="row">
+              <strong id="edgeTitle"></strong><small id="edgeType"></small>
+              <div class="spacer"></div>
+              <button
+                id="edgeMath"
+                title="Calculate this term for the traced token"
+              >
+                Calculation ↗
+              </button>
+              <button id="edgeUndo" title="Undo edit">
+                <i data-i="undo"></i>
+              </button>
+              <button id="edgeRedo" title="Redo edit">
+                <i data-i="redo"></i>
+              </button>
+            </div>
+            <div class="row">
+              <input
+                type="range"
+                id="scrubWeight"
+                aria-label="Adjust weight"
+                step="any"
+              />
+              <input
+                type="number"
+                id="directWeight"
+                aria-label="Set connection weight"
+                min="-1000"
+                max="1000"
+                step="any"
+              />
+              <button id="zeroWeight" class="box">Zero</button>
+              <button id="commitWeight" class="primary">Apply</button>
+            </div>
+            <div class="row">
+              <small id="edgeReadout"></small>
+              <div class="spacer"></div>
+              <button id="resetWeight">Restore original</button>
+            </div>
+          </div>
+          <div id="transport">
+            <div class="row controls">
+              <span id="phase">Tracing</span>
+              <button id="prevT" title="Previous token">‹</button>
+              <button id="playT" title="Play token replay">▶</button>
+              <button id="nextT" title="Next token">›</button>
+              <select id="pace" aria-label="Playback rate">
+                <option value="2">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="0.5">2×</option>
+                <option value="0.2">5×</option>
+              </select>
+              <input
+                id="cursor"
+                type="range"
+                min="0"
+                max="0"
+                value="0"
+                aria-label="Trace position"
+              />
+              <small id="position"></small>
+              <button id="follow" title="Follow incoming tokens">Live</button>
+              <button id="connections" class="box">Connections ↗</button>
+            </div>
+            <div class="row readings">
+              <button id="focusToken" title="Choose a token"></button>
+              <span id="focusLayer"></span>
+              <span id="attRms"></span>
+              <span id="ffRms"></span>
+              <span id="outRms"></span>
+              <span id="deltaRms"></span>
+            </div>
+          </div>
+          <div id="matrix" hidden>
+            <div class="plot">
+              <div id="matrixTools">
+                <div class="seg" id="variants">
+                  <button class="active" data-version="edited">Edited</button
+                  ><button data-version="original">Original</button
+                  ><button data-version="difference">Difference</button>
+                </div>
+                <div class="spacer"></div>
+                <button id="digits" title="Open numerical weights at selection">
+                  123
+                </button>
+                <div class="seg">
+                  <button id="less" title="Zoom out of weights">
+                    <i data-i="minus"></i></button
+                  ><small id="ratio"></small
+                  ><button id="more" title="Zoom into weights">
+                    <i data-i="plus"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="row" id="tensorHeader">
+                <div id="axesText"></div>
+                <div class="spacer"></div>
+                <button id="layerMath">Layer math ↗</button>
+              </div>
+              <div class="row tip">
+                <span id="extent"></span>
+                <div class="spacer"></div>
+                <span id="pointer">Drag to select weights</span>
+              </div>
+              <div id="chart">
+                <canvas id="axes"></canvas>
+                <div id="surface">
+                  <canvas id="heat"></canvas>
+                  <div id="outline"></div>
+                </div>
+              </div>
+              <div class="row tip">
+                <span id="low"></span>
+                <div class="scale"></div>
+                <span id="high"></span>
+                <div class="spacer"></div>
+                <button id="pan" title="Drag to pan instead of selecting">
+                  Pan</button
+                ><button id="zoomSel">Zoom to selection</button>
+              </div>
+            </div>
+            <div class="editor">
+              <div class="row coord">
+                <b>Selection</b><button id="all">All</button
+                ><span id="nWeights"></span>
+                <div class="spacer"></div>
+                <button id="calc">Calculation ↗</button>
+              </div>
+              <div class="ranges">
+                <label>Row from<input id="a" type="number" /></label
+                ><label>Row to<input id="b" type="number" /></label>
+                <label>Col from<input id="x" type="number" /></label
+                ><label>Col to<input id="y" type="number" /></label>
+              </div>
+              <div class="row editline">
+                <select id="op" aria-label="Edit operation">
+                  <option value="scale">Multiply by</option>
+                  <option value="set">Set to</option>
+                  <option value="add">Add</option>
+                  <option value="zero">Zero out</option></select
+                ><input
+                  id="factor"
+                  aria-label="Value"
+                  type="number"
+                  step="any"
+                  value="0.5"
+                /><button id="apply" class="primary">Apply edit</button>
+              </div>
+              <div id="cell" class="tip"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div id="lab">
+        <div class="row title">
+          <i data-i="chat"></i>Chat
+          <div class="spacer"></div>
+          <button id="newChat" title="Start a new chat">
+            <i data-i="plus"></i>New</button
+          ><button id="settings" title="Generation settings">
+            <i data-i="sliders"></i></button
+          ><button id="wideChat" title="Expand chat">
+            <i data-i="expand"></i>
+          </button>
+        </div>
+        <div id="messages">
+          <div id="earlier"></div>
+          <div id="turn">
+            <div class="question">
+              <button id="revise" title="Edit this message">
+                <i data-i="pen"></i>
+              </button>
+              <div id="question"></div>
+            </div>
+            <div class="row" id="diff" hidden>
+              <small id="changeAt"></small>
+              <div class="spacer"></div>
+              <button id="compare">Compare ↗</button>
+            </div>
+            <div id="responses">
+              <div class="reply" id="editedSide">
+                <button id="edited" class="badge">
+                  <em></em><span>Edited AI</span>
+                </button>
+                <div id="answer" aria-live="polite"></div>
+              </div>
+              <div class="reply" id="baseSide" hidden>
+                <button id="original" class="badge">
+                  <em></em>Original AI
+                </button>
+                <div id="baseText"></div>
+              </div>
+            </div>
+            <div class="row" id="resultTools">
+              <small id="metrics"></small>
+              <div class="spacer"></div>
+              <button id="copy" title="Copy active reply">
+                <i data-i="copy"></i></button
+              ><button id="repeat" title="Regenerate">
+                <i data-i="reset"></i>
+              </button>
+            </div>
+            <div id="prob">
+              <div class="row">
+                <b>First token</b>
+                <div class="spacer"></div>
+                <button id="next">Probabilities ↗</button>
+              </div>
+              <div id="predictions"></div>
+            </div>
+          </div>
+          <div id="empty" hidden>
+            Send a message to trace its tokens through Qwen.
+          </div>
+        </div>
+        <div id="compose">
+          <div class="row">
+            <button id="tokensToggle">Tokens <i data-i="down"></i></button
+            ><button id="ids"></button>
+            <div class="spacer"></div>
+            <button id="examples">Examples<i data-i="down"></i></button>
+          </div>
+          <div id="chips"></div>
+          <div class="write">
+            <textarea
+              id="prompt"
+              maxlength="16384"
+              aria-label="Prompt"
+              placeholder="Message Qwen…"
+            >
+Explain how attention works in a transformer in two sentences.</textarea>
+            <div class="row">
+              <small id="chatHint">Enter to send · Shift ↵ for newline</small>
+              <div class="spacer"></div>
+              <button id="run" title="Send message" class="primary">
+                <i data-i="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <dialog id="modal">
+      <div class="row title">
+        <span id="modalTitle"></span>
+        <div class="spacer"></div>
+        <button id="close" title="Close"><i data-i="x"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script src="ui.js"></script>
+    <script src="space.js"></script>
+    <script src="flow.js"></script>
+    <script src="numbers.js"></script>
+    <script src="chat.js"></script>
+    <script src="fan.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>
