@@ -30,7 +30,6 @@ function reading() {
   if (info && !view) syncCircuit();
   const item = frameAt();
   $("transport").hidden = view || !item;
-  syncRunPanel();
   if (!item) return;
   const i = traceLayer(),
     base = traceJob.baseline?.frames[indexT];
@@ -47,9 +46,9 @@ function reading() {
     "Choose a token" +
     (item[4] != null ? " · Predicted probability " + percent(item[4]) : "");
   $("focusLayer").textContent = "L" + i;
-  $("attRms").textContent = "Attention " + unit(i, 1).toFixed(5);
-  $("ffRms").textContent = "MLP " + unit(i, 2).toFixed(5);
-  $("outRms").textContent = "Output RMS " + unit(i, 3).toFixed(5);
+  $("attRms").textContent = "Attention " + number(unit(i, 1));
+  $("ffRms").textContent = "MLP " + number(unit(i, 2));
+  $("outRms").textContent = "Output RMS " + number(unit(i, 3));
   let delta = "";
   if (base && indexT < diverged) {
     const diff = unit(i, 3) - base[3][4 * i + 3];
@@ -183,11 +182,10 @@ function finishTrace(job, original = false) {
   if (wasFollowing) {
     indexT =
       changed >= 0
-        ? Math.min(offset + changed - 1, traceJob.frames.length - 1)
+        ? Math.min(offset + changed, traceJob.frames.length - 1)
         : traceJob.frames.findIndex((t) => t[2] === "prompt");
     if (indexT < 0) indexT = 0;
     playing =
-      changed < 0 &&
       !view &&
       !fanView &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -378,11 +376,11 @@ $("connections").onclick = async () => {
       "Input " +
       number(unit(i, 0)) +
       "  →  attention " +
-      unit(i, 1).toFixed(5) +
+      number(unit(i, 1)) +
       "  →  MLP " +
-      unit(i, 2).toFixed(5) +
+      number(unit(i, 2)) +
       "  →  output " +
-      unit(i, 3).toFixed(5);
+      number(unit(i, 3));
     block.className = "tip";
     hs.disabled = true;
     body.textContent = "Reading head weights…";

@@ -6,21 +6,20 @@ Start Lattice with `python server.py --open` in the activated environment. Keep 
 
 ## Try the layer 14 experiment
 
-1. Open **Chat**, select the attention question from **Examples**, press Enter and wait for the reply. Choose **Compare → Try a layer 14 edit**. The stacked layers button on the left opens the tensor browser and edit history.
-2. The edit zeroes all 3,670,016 weights of L14’s down projection. **Compare** shows the two replies and highlights their first differing output token. Click **First change** to inspect the preceding position, whose output predicted that token. The layer table compares the two recorded RMS values at the same position. After divergence, each model sees its own output history.
-3. Click **Original** or **Edited** to switch the graph between runs. The weight editor always targets the current edits. When the pinned value differs from the checkpoint, the original appears below its label. Click a token in either reply to inspect the corresponding pass. For edit parameters and token IDs, open **Chat** and choose **Compare ↗**.
-4. Use the edit checkbox or **Undo** to restore the baseline. **Save edits** keeps a compact JSON file. **Load edits** replaces the current set. **Export** can save the full edited checkpoint or the experiment log. The original checkpoint stays unchanged. Chat, edit history and unsaved changes disappear on reload.
+1. Choose the attention question from **Examples**, press Enter and wait for the reply. Select **Try a layer 14 edit** under Edits. On narrower screens, open the layer list with the button beside **Model architecture**.
+2. The edit zeroes all 3,670,016 weights of L14’s down projection. The right-hand chat shows **Edited AI** and **Original AI** side by side. The first differing token is underlined. Click a token in either reply to trace it. Click **Compare** for the edit parameters and token IDs.
+3. Use the edit checkbox or **Undo** to restore the baseline. **Save edits** keeps a compact JSON file. **Load edits** replaces the current set. **Export** can save the full edited checkpoint or the experiment log. The original checkpoint stays unchanged. Chat, edit history and unsaved changes disappear on reload.
 
 ## Read the 3D graph
 
 Click one of the 24 layers in the upper stack. The selected layer expands in gold. The lower graph shows the selected token’s path inside that block. Drag to orbit and Shift-drag to pan. The curved arrow beside **Fit** switches between the perspective and front views. Use **Fit** to reset the camera.
 
-- **Decoder lanes.** Before the first prompt, the lines in the layer strip illustrate model structure. On a recorded trace, the bright line follows the selected position and the dimmer lines follow up to four preceding positions. Their heights encode the attention and output RMS relative to each layer's input RMS.
-- **Attention.** The source list selects up to five positions by the largest absolute coefficient across four heads. Use **Inspect** to change the head group or click a head to inspect all positions. Click a source to trace it. Full attention shows probabilities. Linear attention shows signed coefficients on values after convolution.
-- **Feed-forward network.** Before generation, the graph displays checkpoint weights for channels 10–16 and neurons 22–30. After generation, the graph selects 7 of 1,024 normalized input channels, 9 of 3,584 gated neurons and 7 of 1,024 down-projection outputs by absolute activation. The full projections run before selection. Both input projections are visible. The branch menu sets the default input in the expanded neuron view. Both paths contribute to each gated neuron. Hover a line for its coordinates, weight, input and product. Click a colored MLP link to pin and edit it. Select its title to open the full neuron. For a pin outside the current sample the gold guide attaches to the projection. The graph describes the selected run. The editor always shows the currently enabled edits.
-- **Reading the lines.** Mint marks positive terms and coral marks negative terms. Dashed lines indicate zero weights. Width varies with the square root of magnitude relative to the maximum in each bundle. Compare numbers across bundles. White arcs carry residuals. Neutral joins at addition and multiplication nodes represent model structure. The visible sample alone cannot reproduce a full layer sum or establish what caused a prediction.
+- **Decoder lanes.** White follows the selected position. Up to four other lanes follow the strongest earlier sources in the displayed head group. Their small height changes reflect RMS in consecutive residual states. Inside the selected layer, colored curves show the strongest displayed head for each earlier source. Hover the expanded layer for its values. During streaming, frames between detailed samples show recent positions instead.
+- **Attention.** The source list selects up to five positions by the largest absolute coefficient across four heads. Change the head group or click a head to inspect all positions. Click a source to trace it. Full attention shows probabilities. Linear attention shows signed coefficients on values after convolution.
+- **Feed-forward network.** The graph selects 7 of 1,024 normalized input channels, 9 of 3,584 gated neurons and 7 of 1,024 down-projection outputs by absolute activation. The full projections run before selection. **Gate → Down** and **Up → Down** choose which of the two incoming terms to inspect. Both paths contribute to each gated neuron. Hover a line for its coordinates, weight, input and product. Click a colored MLP link to edit that weight in 3D. The graph describes the selected run. The editor always shows the currently enabled edits.
+- **Reading the lines.** Mint marks positive terms and coral marks negative terms. Zero terms disappear. Width varies with the square root of magnitude relative to the maximum in each bundle. Compare numbers across bundles. Gold carries residuals. The blue and violet paths at addition nodes illustrate structural connections across all heads and channels. The visible sample alone cannot reproduce a full layer sum or establish what caused a prediction.
 - **Live and replay.** During generation the overview updates with the recorded token stream. The detail panel samples the starting layer roughly every 120 ms through sequence position 256. Its @ number identifies the one-based position shown. Use replay for long contexts or a different layer. Selecting a reply, position or layer reconstructs the corresponding graph from cached inputs and that run's weights. A single-position projection can differ slightly from a batched pass due to rounding.
-- **Weight textures.** The overview uses 128 × 32 samples per projection from the current edit set. In each group of four, the first two plates show attention samples in blue and the other two show down-projection samples in violet. Hover a plate for its attention type. The fourth layer in each group uses full attention. A coral dot marks layers with enabled edits.
+- **Weight textures.** The overview uses 128 × 32 samples per projection from the current edit set. The blue or turquoise plane samples the query or combined QKV projection. Purple samples the MLP down projection. Coral marks the edited branch in the selected run.
 
 ## Zoom and inspect a weight
 
@@ -42,7 +41,7 @@ Scroll out at the center to return to all links. Choose **Layers** or press Esca
 
 ## Chat and tokens
 
-- Press Enter to send and Shift-Enter for a newline. Use the **+** beside the tabs for a fresh conversation with the current edits. Follow-up messages include the previous edited answer when a comparison is present. Both versions receive the same history. Use the pencil to replace the last question or the circular arrow beneath a reply to regenerate it. A draft stays separate from automatic reruns.
+- Press Enter to send and Shift-Enter for a newline. Use **New** for a fresh conversation with the current edits. Follow-up messages include the previous edited answer when a comparison is present. Both versions receive the same history. Use the pencil to replace the last question or the circular arrow beneath a reply to regenerate it. A draft stays separate from automatic reruns.
 - Input tokens exclude the automatic chat wrapper. Select a chip to replace, insert, delete, or open its embedding row. Changing prompt text re-tokenizes it. The UI accepts 4,096 input tokens including prior turns and at most 1024 generated tokens. Only one generation runs at a time. The displayed rate includes prompt processing.
 - This small model can give incorrect answers. Large edits can make generation incoherent. The comparison only tests the current prompt.
 
@@ -54,11 +53,11 @@ Tested here with Python 3.13, mlx 0.32.4, mlx-lm 0.32.2, tokenizers 0.23.3 and n
 
 ## Trace a live generation
 
-**Live edits** runs the model automatically after an edit is applied, toggled, loaded or undone. Rapid changes are combined over 220 ms. A comparison reuses an original run only when the conversation, prompt IDs, seed, temperature, top P and generation limit match. Use the arrow in the message box to send a new prompt. The generated text streams as tokens arrive. Colored highlights mark the first differing output ID. **Compare** displays both answers, while **Original** and **Edited** swap the active trace. The **Probabilities** view shows the first response probabilities. Clicking an output token pauses on its recorded pass. Its prediction came from the preceding context, and its own pass predicts the following token.
+**Live edits** runs the model automatically after an edit is applied, toggled, loaded or undone. Rapid changes are combined over 220 ms. A comparison reuses an original run only when the conversation, prompt IDs, seed, temperature, top P and generation limit match. Use the arrow in the message box to send a new prompt. The generated text streams as tokens arrive. The orange underline marks the first different output ID. **Compare** displays both answers, while **Original AI** and **Edited AI** swap the active trace. The **Probabilities** view shows the first response probabilities. Clicking an output token pauses on its recorded pass. Its prediction came from the preceding context, and its own pass predicts the following token.
 
-The trace includes every prompt, automatic chat-template and generated position. The GPU batches prompt positions. Live mode follows completed computations at display speed, so several tokens may arrive in a single screen frame. Replay animates measured events in order at an adjustable speed. Replay starts on the first user token. A changed reply pauses at the last shared token before the first difference. Move the slider to the beginning to include the opening template. In **Inspect**, select the token readout to jump to any position. The marker animates execution order. Its speed does not measure per-layer GPU timing. The two branches add their outputs sequentially.
+The trace includes every prompt, automatic chat-template and generated position. The GPU batches prompt positions. Live mode follows completed computations at display speed, so several tokens may arrive in a single screen frame. Replay animates measured events in order at an adjustable speed. It starts on the first user token or first output difference. Move the slider to the beginning to include the opening template. Select the token readout to jump to any position. The marker animates execution order. Its speed does not measure per-layer GPU timing. The upper plates encode attention and MLP branch RMS relative to the input in their heights. The two branches add their outputs sequentially.
 
-**Inspect → Connections** opens a layer and head inspector after generation. The RMS table reports root mean square across the 1,024 channels for every layer. The output of one layer becomes the next layer's input. The delta compares RMS against the original at matching positions before the first token difference. After divergence, the contexts differ. P is the generated token's model probability before temperature and top-P sampling.
+**Connections** opens a layer and head inspector after generation. The RMS table reports root mean square across the 1,024 channels for every layer. The output of one layer becomes the next layer's input. The delta compares RMS against the original at matching positions before the first token difference. After divergence, the contexts differ. P is the generated token's model probability before temperature and top-P sampling.
 
 For full attention, the inspector reconstructs the causal softmax from recorded normalized inputs and the run's weights. For linear attention, it expands the gated memory recurrence backwards to compute signed mixing coefficients on post-convolution values. The convolution itself mixes up to four adjacent positions. These coefficients do not sum to one. Both views describe mixing before output gates and projection. They do not give causal attribution for the answer. Bars are relative to the largest absolute coefficient for that head. Select a source row to jump to that position.
 
@@ -66,15 +65,15 @@ Normalized inputs are cached in local server memory for head inspection. The cac
 
 ## Dark+ color key
 
-The front view aligns tensor planes. In perspective, drag to change the camera angle. The following colors apply inside the expanded circuit.
+The controls use the [Dark+ editor palette](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/dark_vs.json). The front view aligns the planes for reading dense paths. In perspective, the selected block expands and its weights appear on the two planes.
 
 | Element | Meaning |
 | --- | --- |
 | Blue and turquoise planes | Linear and full attention |
 | Violet plane | Feed-forward network |
-| Gold | Selected layer or connection |
+| Gold | Selected layer or connection, or a residual bypass |
 | Mint and coral edges | Positive and negative terms in the overview, signed weights in the expanded view |
-| Coral marker | Edited neuron or layer |
+| Coral marker | Edited neuron or branch |
 
 ## Design references
 
