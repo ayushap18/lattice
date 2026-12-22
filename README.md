@@ -2,11 +2,11 @@
 
 # Lattice
 
-**A local workbench for exploring Qwen3.5 on Apple silicon.** Follow a token through 24 decoder layers, select a connection in 3D, and change its weight. Chat shows the original and edited replies together so you can find the first token where they diverge.
+**A local workbench for exploring Qwen3.5 on Apple silicon.** Follow a token through 24 decoder layers, select a connection in 3D, and change its weight. Compare the two replies at the first changed token and inspect the layer measurements that preceded it.
 
 [Quick start](#quick-start) · [3D controls](#explore-a-layer) · [Recorded experiment](docs/experiment.md) · [Field guide](docs/guide.md) · [Tests](#verification)
 
-![Dark+ workspace showing the layer browser, a live Qwen decoder trace and the chat panel](docs/architecture.png)
+![Lattice showing the original layer 14 trace, an edited down projection and measured differences between replies](docs/architecture.png)
 
 ## Quick start
 
@@ -28,6 +28,10 @@ The downloader verifies every file against a pinned [MLX checkpoint](https://hug
 
 ## Explore a layer
 
+**3D** opens on layer 14 with one real checkpoint weight selected. Chat starts empty. Click a gate, up or down connection to pin it. Type a value and press Enter, or drag the slider and release. The title of the weight editor opens that neuron's full set of connections.
+
+The **Chat** tab accepts text and token IDs. **Inspect** shows the selected tensor's equation, dimensions and head controls. **Compare** highlights the first differing output and reports original and edited RMS values at the selected position. The graph follows the selected reply. The editor always writes to the editable copy.
+
 ![Layer 14 at neuron 24 with its gate, up and down weights and the inline editor](docs/neuron.png)
 
 | To inspect | In the workspace |
@@ -43,7 +47,7 @@ The downloader verifies every file against a pinned [MLX checkpoint](https://hug
 
 ## One experiment, two scales
 
-Chat starts empty. Choose the attention question from **Examples**, press Enter and wait for the reply. In the down projection, enter `L14 R12 C24` and set the weight to `0.125`. Select **Calculation** on the first user token. Undo the change, then choose **Try a layer 14 edit** to silence the entire down projection.
+Chat starts empty. Choose the attention question from **Examples**, press Enter and wait for the reply. Open the pinned down-projection weight `L14 R12 C24` via its title. Set it to `0.125`. Select **Calculation** on the first user token. Undo the change, then choose **Compare → Try a layer 14 edit** to silence the entire down projection.
 
 | Measured in the [example run](docs/experiment.md) | Original | One weight | Entire projection zeroed |
 | --- | ---: | ---: | ---: |
@@ -58,7 +62,7 @@ The single edit changed the internal calculation while preserving the generated 
 ![One Qwen decoder block with two residual additions, attention and a gated MLP](docs/decoder.svg)
 
 - **Inference** runs on one MLX worker. [The tracer](trace_model.py) captures per-token layer measurements and caches normalized inputs for inspecting attention heads. Prompt processing is batched. Playback shows computation order at the selected speed. It does not measure GPU timing.
-- **The overview** shows selected high-magnitude activations and their real products. Linear attention uses signed mixing coefficients. Full attention uses causal probabilities. These values alone cannot establish why the model chose a word.
+- **The [overview](decoder.js)** shows a sample of checkpoint weights before generation. During a trace it shows selected high-magnitude activations and their real products. Linear attention uses signed mixing coefficients. Full attention uses causal probabilities. These values alone cannot establish why the model chose a word.
 - **The 3D editor** draws all 3,072 weights of the selected MLP neuron across its gate, up and down projections. Focusing one neuron at a time keeps the 11 million connections in each MLP readable. [The renderer](fan.js) uses perspective projection on Canvas 2D.
 - **The local server** reads the checkpoint in read-only mode, rounds each operation to the tensor’s precision, and restores the original parameters after each run. See the [field guide](docs/guide.md) for limits, cache lifetime and export formats.
 

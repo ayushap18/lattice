@@ -40,6 +40,29 @@ const { chromium } = require("playwright");
     await wait("initialized && targets.length === 24");
     await checkEmpty();
     assert.equal(generations, 0);
+    await $("#prompt").fill("Hello");
+    await wait("valid && tokens.pieces.length===1");
+    await click("#chips button:first-child");
+    await $("#modalBody input[type=text],#modalBody input:not([type])").fill(
+      "Paris",
+    );
+    await click("#modalBody .primary");
+    await wait('valid && $("prompt").value==="Paris"');
+    await click("#chips button:first-child");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await wait(
+      '!$("modal").open && !$("prompt").value && tokens.ids.length===0',
+    );
+    await wait("sample&&pinned?.value!=null");
+    const original = -0.0002994537353515625;
+    assert.equal(+(await $("#quickValue").inputValue()), original);
+    await $("#quickValue").fill("0.125");
+    await click("#quickApply");
+    await wait("pinned.value===0.125&&sample?.edges.down[2][2]===0.125");
+    assert.deepEqual(await ev("edits[0].bounds"), [12, 12, 24, 24]);
+    await click("#quickUndo");
+    await wait("!edits.length&&pinned.value===" + original);
+    assert.equal(generations, 0);
     await click("#examples");
     await page
       .getByRole("button", { name: /Explain how attention works/ })
@@ -74,6 +97,15 @@ const { chromium } = require("playwright");
     assert.equal(await $("#camera").getAttribute("aria-pressed"), "true");
     await click("#fit");
     await wait("!front&&!frame");
+    for (let i = 0; i < 24; i++) {
+      await page.mouse.click(...(await pos("targets[" + i + "].center")));
+      await wait("graph?.layer===" + i + "&&!frame&&links.length===209");
+      assert.equal(await ev("graph.groups.length"), i % 4 === 3 ? 2 : 4);
+      assert.equal(await ev("links.filter(l=>l.weight).length"), 189);
+    }
+    console.log(
+      "Verified token replacement, deletion and both attention types across all 24 circuits.",
+    );
     const m = await pos("targets[6].center");
     await page.mouse.move(...m);
     for (let i = 0; i < 3; i++) {
@@ -190,6 +222,10 @@ const { chromium } = require("playwright");
       '(()=>{const [r,c]=hot.id.slice(3).split("-").map(Number);return [graph.neurons.ids[r],graph.inputs.ids[c]]})()',
     );
     await page.mouse.click(...point);
+    await wait("!!pinned&&!$('quickValue').disabled");
+    assert.deepEqual(await ev("[pinned.r,pinned.c]"), ij);
+    assert.equal(await ev("pinned.key"), "layers.14.mlp.gate_proj.weight");
+    await click("#quickExpand");
     await ready();
     assert.deepEqual(await ev("[fanView.n,fanView.c]"), ij);
     await click("#mx");
@@ -202,6 +238,55 @@ const { chromium } = require("playwright");
     assert.ok(await ev("!fanView&&!view"));
     console.log(
       "Passed in-place graph editing, slider, reset, gate/up/down and attention paths, zoom, undo and matrix compatibility.",
+    );
+    await click("#newChat");
+    await checkEmpty();
+    await page.reload();
+    await wait("initialized && !!sample && pinned?.value != null");
+    await click("#examples");
+    await page
+      .getByRole("button", { name: /Explain how attention works/ })
+      .click();
+    await wait("valid");
+    await click("#run");
+    await wait("last&&!controller&&graph");
+    await type("#quickValue", 0.125);
+    await wait("last?.baseline&&!controller&&graph&&last.edits.length===1");
+    assert.equal(await ev("firstChange(last)"), -1);
+    assert.equal(await ev("last.edits[0].value"), 0.125);
+    await click("#quickUndo");
+    await wait("!controller&&!last.baseline&&!edits.length&&!!graph");
+    await click("[data-panel=compare]");
+    await click("#tryEdit");
+    await wait("!controller&&last?.baseline&&graph?.position===26");
+    assert.equal(await ev("firstChange(last)"), 3);
+    assert.equal(await ev("graph.edges.down.flat().every(v=>v===0)"), true);
+    assert.deepEqual(await $("#measure td").allTextContents(), [
+      "Attention",
+      "0.02271",
+      "0.02271",
+      "MLP",
+      "0.04308",
+      "0.00000",
+      "Output",
+      "0.09617",
+      "0.08485",
+    ]);
+    await click("#original");
+    await wait("traceJob===last.baseline&&graph?.position===26");
+    assert.ok(await ev("graph.edges.down.flat().some(v=>v!==0)"));
+    await click("#edited");
+    await wait("traceJob===last&&graph?.position===26");
+    await click("#nextT");
+    await wait("indexT===27&&graph?.position===27");
+    await click("#changeAt");
+    await wait("indexT===26&&graph?.position===26");
+    await click("[data-panel=inspect]");
+    await click("#connections");
+    await wait('$("modal").open');
+    await click("#close");
+    console.log(
+      "Verified live reruns, zero projection, per-run connections, first change and layer RMS.",
     );
     await click("#newChat");
     await checkEmpty();

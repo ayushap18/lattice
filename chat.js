@@ -38,6 +38,8 @@ function resetDraft() {
   }
 }
 function layoutReply(job, dual) {
+  showPanel(dual ? "compare" : "chat");
+  describeRun(job);
   $("turn").hidden = false;
   $("empty").hidden = true;
   $("earlier").replaceChildren(
@@ -49,7 +51,7 @@ function layoutReply(job, dual) {
         q,
         el(
           "span",
-          t.edited ? "Edited AI" : "Original AI",
+          t.edited ? "Edited" : "Original AI",
           t.edited ? "badge isEdited" : "badge",
         ),
         el("p", t.text),
@@ -59,9 +61,7 @@ function layoutReply(job, dual) {
   );
   $("question").textContent = job.prompt;
   $("responses").classList.toggle("dual", dual);
-  $("edited").querySelector("span").textContent = dual
-    ? "Edited AI"
-    : "Original AI";
+  $("edited").querySelector("span").textContent = dual ? "Edited" : "Original";
   $("baseSide").hidden = !dual;
 }
 function renderReplies(job) {
@@ -280,6 +280,8 @@ $("newChat").onclick = () => {
   clearTimeout(editTimer);
   stopTrace();
   last = baseline = traceJob = null;
+  showPanel("chat");
+  describeRun(null);
   reading();
   resetDraft();
   busy(false);
@@ -315,6 +317,7 @@ $("prompt").onkeydown = (e) => {
 };
 $("demo").onclick = () => {
   if (edits.length) return;
+  document.querySelector("main").classList.remove("hideTree");
   select("layers.14.mlp.down_proj.weight", true);
   change([{ key, op: "zero", bounds: full(), value: 0, on: true }]);
 };
