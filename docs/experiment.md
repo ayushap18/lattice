@@ -44,7 +44,7 @@ RMS measures the root mean square across the 1,024 channels. The matching prefix
 
 ## Single-weight check
 
-With the default question, the first user token `Ex` had ID 814 at sequence position 4. Entering `L14 R12 C24` in **Go to** opened the down projection. The selected weight matched an independent read of the stored BF16 checkpoint. I set only that cell to 0.125 and checked the calculation for the same token. The generated IDs stayed the same.
+With the example question above, the first user token `Ex` had ID 814 at sequence position 4. Entering `L14 R12 C24` in **Go to** opened the down projection. The selected weight matched an independent read of the stored BF16 checkpoint. I set only that cell to 0.125 and checked the calculation for the same token. The generated IDs stayed the same.
 
 | Quantity | Original | Edited |
 |---|---:|---:|

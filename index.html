@@ -277,7 +277,7 @@
               <button id="resetWeight">Restore original</button>
             </div>
           </div>
-          <div id="transport">
+          <div id="transport" hidden>
             <div class="row controls">
               <span id="phase">Tracing</span>
               <button id="prevT" title="Previous token">‹</button>
@@ -404,7 +404,7 @@
         </div>
         <div id="messages">
           <div id="earlier"></div>
-          <div id="turn">
+          <div id="turn" hidden>
             <div class="question">
               <button id="revise" title="Edit this message">
                 <i data-i="pen"></i>
@@ -448,9 +448,7 @@
               <div id="predictions"></div>
             </div>
           </div>
-          <div id="empty" hidden>
-            Send a message to trace its tokens through Qwen.
-          </div>
+          <div id="empty">Send a message to trace its tokens through Qwen.</div>
         </div>
         <div id="compose">
           <div class="row">
@@ -466,8 +464,7 @@
               maxlength="16384"
               aria-label="Prompt"
               placeholder="Message Qwen…"
-            >
-Explain how attention works in a transformer in two sentences.</textarea>
+            ></textarea>
             <div class="row">
               <small id="chatHint">Enter to send · Shift ↵ for newline</small>
               <div class="spacer"></div>

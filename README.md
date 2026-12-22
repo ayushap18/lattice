@@ -43,7 +43,7 @@ The downloader verifies every file against a pinned [MLX checkpoint](https://hug
 
 ## One experiment, two scales
 
-Let the sample prompt finish with the default settings. In the down projection, enter `L14 R12 C24` and set the weight to `0.125`. Select **Calculation** on the first user token. Undo the change, then choose **Try a layer 14 edit** to silence the entire down projection.
+Chat starts empty. Choose the attention question from **Examples**, press Enter and wait for the reply. In the down projection, enter `L14 R12 C24` and set the weight to `0.125`. Select **Calculation** on the first user token. Undo the change, then choose **Try a layer 14 edit** to silence the entire down projection.
 
 | Measured in the [example run](docs/experiment.md) | Original | One weight | Entire projection zeroed |
 | --- | ---: | ---: | ---: |

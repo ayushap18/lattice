@@ -6,7 +6,7 @@ Start Lattice with `python server.py --open` in the activated environment. Keep 
 
 ## Try the layer 14 experiment
 
-1. Let the sample question finish. Select **Try a layer 14 edit** under Edits. On narrower screens, open the layer list with the button beside **Model architecture**.
+1. Choose the attention question from **Examples**, press Enter and wait for the reply. Select **Try a layer 14 edit** under Edits. On narrower screens, open the layer list with the button beside **Model architecture**.
 2. The edit zeroes all 3,670,016 weights of L14’s down projection. The right-hand chat shows **Edited AI** and **Original AI** side by side. The first differing token is underlined. Click a token in either reply to trace it. Click **Compare** for the edit parameters and token IDs.
 3. Use the edit checkbox or **Undo** to restore the baseline. **Save edits** keeps a compact JSON file. **Load edits** replaces the current set. **Export** can save the full edited checkpoint or the experiment log. The original checkpoint stays unchanged. Chat, edit history and unsaved changes disappear on reload.
 
@@ -27,7 +27,7 @@ Click one of the 24 layers in the upper stack. The selected layer expands in gol
 2. Click any of the 3,584 points in the upper sheet or enter its zero-based neuron index in **N**. Drag to orbit. **All links** draws all 3,072 weights for the selected MLP neuron. This keeps the other neurons accessible without superimposing 11,010,048 lines. Each neuron receives 1,024 gate weights and 1,024 up weights and sends 1,024 down weights. Mint is positive, coral is negative, and gray is zero. Gold marks the selection.
 3. Zoom closer or press **Values**. Scroll over the numbers to browse adjacent channels. Select **Gate** or **Up** to choose which incoming weights to label. Click a line, endpoint or label for its exact value. The labels are rounded for space. Use the channel field to reach an exact index. The tensor menu also offers attention, normalization and other layer weights by row.
 4. Move the slider to preview a weight and release to apply. You can also type a value and press Enter. The model rounds to its storage precision. **Live edits** updates the comparison in chat. Use **Undo** to return to the previous edit state, or **Restore original** to write the checkpoint value at that coordinate. Save edits before closing the tab.
-5. To reproduce the [single-weight test](experiment.md#single-weight-check), start with the direct link and wait for the example reply. Set the weight to 0.125. Inspect **Calculation** on the first prompt token. The projection changed from −0.1416015625 to −0.1064453125 in the test, even though the generated words stayed the same. Undo the edit when finished.
+5. To reproduce the [single-weight test](experiment.md#single-weight-check), open the direct link, send the attention question from **Examples** and wait for the reply. Set the weight to 0.125. Inspect **Calculation** on the first prompt token. The projection changed from −0.1416015625 to −0.1064453125 in the test, even though the generated words stayed the same. Undo the edit when finished.
 
 Scroll out at the center to return to all links. Choose **Layers** or press Escape to return to the overview. In 3D, **Go to** accepts `L14 N24` for neuron 24 or `L14 R12 C24` for one weight in the selected tensor type.
 

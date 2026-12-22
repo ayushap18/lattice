@@ -249,6 +249,7 @@ async function run(compare = false, automatic = false, source = last) {
     if (last) display(last);
     else {
       traceJob = null;
+      reading();
       overlay();
       $("answer").textContent = e.name === "AbortError" ? "Stopped" : e.message;
     }
@@ -279,6 +280,7 @@ $("newChat").onclick = () => {
   clearTimeout(editTimer);
   stopTrace();
   last = baseline = traceJob = null;
+  reading();
   resetDraft();
   busy(false);
   overlay();

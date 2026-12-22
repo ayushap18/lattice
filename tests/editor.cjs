@@ -10,6 +10,10 @@ const { chromium } = require("playwright");
     page.on("console", (m) => console.log(m.text()));
     page.on("pageerror", (e) => console.log(e));
     page.on("crash", () => console.error("Crash"));
+    let generations = 0;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/api/generate") generations++;
+    });
     await page.goto("http://127.0.0.1:8974");
     const assert = require("node:assert/strict");
     const errors = [];
@@ -26,7 +30,26 @@ const { chromium } = require("playwright");
       };
     page.setDefaultTimeout(6000);
     await page.setViewportSize({ width: 949, height: 980 });
+    const checkEmpty = async () => {
+      assert.equal(await $("#prompt").inputValue(), "");
+      assert.ok(await $("#empty").isVisible());
+      assert.ok(await $("#turn").isHidden());
+      assert.ok(await $("#transport").isHidden());
+      assert.equal(await ev("tokens.ids.length"), 0);
+    };
+    await wait("initialized && targets.length === 24");
+    await checkEmpty();
+    assert.equal(generations, 0);
+    await click("#examples");
+    await page
+      .getByRole("button", { name: /Explain how attention works/ })
+      .click();
+    await wait("valid");
+    assert.equal(generations, 0);
+    await $("#prompt").press("Enter");
     await wait("last&&!controller&&graph");
+    assert.equal(generations, 1);
+    assert.ok(await $("#transport").isVisible());
     await ev("seek(28)");
     await wait("graph?.position===28&&links.length>100");
     const pos = async (s) => {
@@ -180,10 +203,14 @@ const { chromium } = require("playwright");
     console.log(
       "Passed in-place graph editing, slider, reset, gate/up/down and attention paths, zoom, undo and matrix compatibility.",
     );
+    await click("#newChat");
+    await checkEmpty();
+    const beforeReload = generations;
     await page.goto("http://127.0.0.1:8974/#neurons");
     await page.reload();
     await ready();
-    await wait("!!last&&!controller");
+    await checkEmpty();
+    assert.equal(generations, beforeReload);
     assert.deepEqual(await ev("selection"), [12, 12, 24, 24]);
     assert.equal(
       +(await $("#directWeight").inputValue()),
@@ -197,13 +224,25 @@ const { chromium } = require("playwright");
     );
     await wait('!!hot?.wire&&!$("graphTip").hidden');
     assert.ok(await ev('$("graphTip").textContent.includes("Weight "+hot.v)'));
+    // The camera ignores wheel momentum for 250 ms after entering a view.
+    await wait("performance.now() - fanView.entered >= 250");
     await page.mouse.wheel(0, -90);
     await wait("fanView.detail&&!frame");
-    await page.waitForTimeout(310);
+    await wait("performance.now() - fanView.entered >= 250");
     await page.mouse.move(...(await pos("[W/2,H/2]")));
     await page.mouse.wheel(0, 90);
     await wait("!fanView.detail");
     console.log("Direct link, exact hover and zoom back out passed.");
+    await $("#prompt").fill(
+      "What is the capital of Japan? Answer in one word.",
+    );
+    await click("#run");
+    await wait("!!last&&!controller");
+    assert.match(await $("#answer").innerText(), /Tokyo/);
+    assert.equal(generations, beforeReload + 1);
+    console.log(
+      "Blank startup, explicit send, new chat and neuron link passed.",
+    );
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

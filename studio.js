@@ -201,7 +201,8 @@ function mode(on) {
 
   if (view === on) return;
   view = on;
-  $("math").hidden = $("world").hidden = $("transport").hidden = on;
+  $("math").hidden = $("world").hidden = on;
+  $("transport").hidden = on || !frameAt();
   $("matrix").hidden = !on;
   $("mx").classList.toggle("active", on);
   $("space").classList.toggle("active", !on);
@@ -739,13 +740,12 @@ async function start() {
   select(key, true);
   renderEdits();
   busy(false);
-  await tokenize();
+  renderTokens();
   initialized = true;
   if (location.hash === "#neurons" && !view && !fanView)
     openFan("layers.14.mlp.down_proj.weight", 12, 24);
-  await run();
 }
 start().catch((e) => {
-  $("answer").textContent =
+  $("empty").textContent =
     "Start the local server with Start Lattice.command. " + e.message;
 });

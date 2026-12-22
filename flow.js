@@ -29,6 +29,7 @@ function overlay() {
 function reading() {
   if (info && !view) syncCircuit();
   const item = frameAt();
+  $("transport").hidden = view || !item;
   if (!item) return;
   const i = traceLayer(),
     base = traceJob.baseline?.frames[indexT];
